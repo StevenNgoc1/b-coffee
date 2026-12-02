@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý đơn hàng — BO-COFFEE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        coffee: '#5C3D2E',
+                        cream: '#F8F4E9',
+                        gold: '#D4A574',
+                        new: '#EF4444',
+                        making: '#F59E0B',
+                        done: '#10B981',
+                    },
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-cream min-h-screen">
+    <div id="loginScreen" class="flex items-center justify-center min-h-screen p-4">
+        <div class="bg-white rounded-xl p-6 w-full max-w-sm shadow-lg">
+            <h1 class="text-2xl font-bold text-coffee text-center mb-6">🔐 Đăng nhập quản lý</h1>
+            <input type="password" id="password" placeholder="Nhập mật khẩu"
+                class="w-full p-3 border rounded-lg mb-4 focus:border-gold outline-none">
+            <button onclick="login()" class="w-full bg-coffee text-white py-3 rounded-lg font-bold">Đăng nhập</button>
+            <p class="text-xs text-gray-400 text-center mt-3">Mật khẩu: bocoffee123</p>
+        </div>
+    </div>
+
+    <div id="adminScreen" class="hidden">
+        <header class="bg-coffee text-white py-4 px-4 flex justify-between items-center sticky top-0">
+            <h1 class="text-xl font-bold">📋 Quản lý đơn hàng</h1>
+            <div class="flex items-center gap-3">
+                <div id="newBadge" class="hidden bg-new text-white text-xs px-2 py-1 rounded-full animate-pulse">MỚI</div>
+                <button onclick="logout()" class="text-sm bg-white/20 px-3 py-1 rounded">Thoát</button>
+            </div>
+        </header>
+
+        <main class="container mx-auto px-4 py-6 max-w-lg">
+            <button id="notifyBtn" onclick="enableNotify()" 
+                class="w-full bg-gold text-white py-2 rounded-lg font-bold mb-4">
+                🔔 Bật thông báo đơn hàng mới
+            </button>
+
+            <div class="flex flex-wrap gap-2 mb-6">
+                <button onclick="filterOrders('all')" class="filter-btn active px-3 py-1 rounded-full bg-coffee text-white text-sm">Tất cả</button>
+                <button onclick="filterOrders('mới')" class="filter-btn px-3 py-1 rounded-full bg-gray-200 text-sm">🔴 Mới</button>
+                <button onclick="filterOrders('đang pha')" class="filter-btn px-3 py-1 rounded-full bg-gray-200 text-sm">🟡 Đang pha</button>
+                <button onclick="filterOrders('hoàn thành')" class="filter-btn px-3 py-1 rounded-full bg-gray-200 text-sm">🟢 Hoàn thành</button>
+            </div>
+
+            <div id="ordersList" class="space-y-4">
+                <p class="text-center text-gray-500 py-10">Chưa có đơn hàng nào</p>
+            </div>
+        </main>
+    </div>
+
+    <audio id="notifySound" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-software-interface-start-2574.mp3" type="audio/mpeg">
+    
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+        import { getFirestore, collection, query, orderBy, onSnapshot, doc, updateDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAuc_YEffLbrNASCQFX-YAA929QRLzGBWE",
+            authDomain: "bo-coffee-3c3ef.firebaseapp.com",
+            projectId: "bo-coffee-3c3ef",
+            storageBucket: "bo-coffee-3c3ef.firebasestorage.app",
+            messagingSenderId: "808450138592",
+            appId: "1:808450138592:web:f5d8b4eeac619948960b85"
+        };
+
+        const app = initializeApp(firebaseConfig);

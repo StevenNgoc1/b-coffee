@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BO-COFFEE ☕ Thực đơn</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        coffee: '#5C3D2E',
+                        cream: '#F8F4E9',
+                        gold: '#D4A574',
+                    },
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-cream min-h-screen">
+    <header class="bg-coffee text-white py-6 px-4 text-center">
+        <h1 class="text-2xl font-bold">☕ BO-COFFEE</h1>
+        <p class="text-gold mt-1">Thực đơn đồ uống thơm ngon</p>
+    </header>
+
+    <main class="container mx-auto px-4 py-8 max-w-lg">
+        <div class="bg-white rounded-xl p-4 mb-6 shadow">
+            <h2 class="text-coffee font-bold text-lg mb-3">Thông tin nhận hàng</h2>
+            <input type="text" id="customerName" placeholder="Tên của bạn" 
+                class="w-full p-3 border rounded-lg mb-3 focus:border-gold outline-none">
+            <textarea id="customerNote" placeholder="Ghi chú (nếu có)" rows="2"
+                class="w-full p-3 border rounded-lg focus:border-gold outline-none"></textarea>
+        </div>
+
+        <h2 class="text-coffee font-bold text-xl mb-4">❄️ COLD BREW ĐẶC SẢN</h2>
+        
+        <div class="space-y-4 mb-8">
+            <div class="bg-white rounded-xl p-4 shadow">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h3 class="font-bold text-coffee">Cold Brew Chanh Vàng 🍋</h3>
+                        <p class="text-sm text-gray-500 mt-1">Cà phê lạnh với chanh vàng tươi</p>
+                        <p class="text-gold font-bold mt-2">28.000đ</p>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <button onclick="changeQty('item1', -1)" class="w-8 h-8 bg-gray-100 rounded-full">-</button>
+                        <span id="qty-item1" class="w-6 text-center">0</span>
+                        <button onclick="changeQty('item1', 1)" class="w-8 h-8 bg-gold text-white rounded-full">+</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl p-4 shadow">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h3 class="font-bold text-coffee">Cold Brew Cam Quế 🍊</h3>
+                        <p class="text-sm text-gray-500 mt-1">Vị cam tươi với chút quế thơm dịu</p>
+                        <p class="text-gold font-bold mt-2">30.000đ</p>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <button onclick="changeQty('item2', -1)" class="w-8 h-8 bg-gray-100 rounded-full">-</button>
+                        <span id="qty-item2" class="w-6 text-center">0</span>
+                        <button onclick="changeQty('item2', 1)" class="w-8 h-8 bg-gold text-white rounded-full">+</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl p-4 shadow">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h3 class="font-bold text-coffee">Cold Brew Kem Muối 🧂</h3>
+                        <p class="text-sm text-gray-500 mt-1">Béo ngậy hòa quyện chút muối tinh</p>
+                        <p class="text-gold font-bold mt-2">32.000đ</p>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <button onclick="changeQty('item3', -1)" class="w-8 h-8 bg-gray-100 rounded-full">-</button>
+                        <span id="qty-item3" class="w-6 text-center">0</span>
+                        <button onclick="changeQty('item3', 1)" class="w-8 h-8 bg-gold text-white rounded-full">+</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-xl p-4 shadow mb-6">
+            <div class="flex justify-between text-lg font-bold">
+                <span class="text-coffee">Tổng cộng:</span>
+                <span id="totalPrice" class="text-gold">0đ</span>
+            </div>
+        </div>
+
+        <button onclick="submitOrder()" id="submitBtn"
+            class="w-full bg-coffee text-white py-3 rounded-xl font-bold hover:opacity-90">
+            🛒 Đặt hàng ngay
+        </button>
+    </main>
+
+    <div id="successModal" class="fixed inset-0 bg-black/50 flex items-center justify-center hidden z-50">
+        <div class="bg-white rounded-2xl p-6 m-4 text-center max-w-sm">
+            <div class="text-5xl mb-4">✅</div>
+            <h3 class="text-xl font-bold text-coffee mb-2">Đặt hàng thành công!</h3>
+            <p class="text-gray-500 mb-4">Cảm ơn bạn đã chọn BO-COFFEE ☕</p>
+            <button onclick="closeModal()" class="bg-gold text-white px-6 py-2 rounded-lg font-bold">Đóng</button>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+        import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAuc_YEffLbrNASCQFX-YAA929QRLzGBWE",
+            authDomain: "bo-coffee-3c3ef.firebaseapp.com",
+            projectId: "bo-coffee-3c3ef",
+            storageBucket: "bo-coffee-3c3ef.firebasestorage.app",
+            messagingSenderId: "808450138592",
+            appId: "1:808450138592:web:f5d8b4eeac619948960b85"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        const orderItems = {
+            item1: { name: "Cold Brew Chanh Vàng", price: 28000, qty: 0 },
+            item2: { name: "Cold Brew Cam Quế", price: 30000, qty: 0 },
+            item3: { name: "Cold Brew Kem Muối", price: 32000, qty: 0 }
+        };
+
+        window.changeQty = function(itemId, delta) {
+            const item = orderItems[itemId];
+            item.qty = Math.max(0, item.qty + delta);
+            document.getElementById(`qty-${itemId}`).textContent = item.qty;
+            updateTotal();
+        };
+
+        function updateTotal() {
+            let total = 0;
+            Object.values(orderItems).forEach(item => {
+                total += item.price * item.qty;
+            });
+            document.getElementById('totalPrice').textContent = total.toLocaleString('vi-VN') + 'đ';
+        }
+
+        window.submitOrder = async function() {
+            const name = document.getElementById('customerName').value.trim();
+            const note = document.getElementById('customerNote').value.trim();
+            const selectedItems = Object.values(orderItems).filter(i => i.qty > 0);
+            
+            if (selectedItems.length === 0) { alert('Vui lòng chọn món!'); return; }
+            if (!name) { alert('Vui lòng nhập tên!'); return; }
+
+            const btn = document.getElementById('submitBtn');
+            btn.disabled = true;
+            btn.textContent = 'Đang gửi...';
+
+            try {
+                const itemsText = selectedItems.map(i => `${i.name} x${i.qty}`).join(', ');
+                const total = selectedItems.reduce((sum, i) => sum + i.price * i.qty, 0);
+
+                await addDoc(collection(db, "orders"), {
+                    customerName: name,
+                    items: itemsText,
+                    note: note || "",
+                    total: total,
+                    status: "mới",
+                    createdAt: serverTimestamp()
+                });
+
+                document.getElementById('successModal').classList.remove('hidden');
+                
+                document.getElementById('customerName').value = '';
+                document.getElementById('customerNote').value = '';
+                Object.keys(orderItems).forEach(id => {
+                    orderItems[id].qty = 0;
+                    document.getElementById(`qty-${id}`).textContent = '0';
+                });
+                updateTotal();
+            } catch (err) {
+                alert('Lỗi: ' + err.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '🛒 Đặt hàng ngay';
+            }
+        };
+
+        window.closeModal = function() {
+            document.getElementById('successModal').classList.add('hidden');
+        };
+    </script>
+</body>
+</html>
